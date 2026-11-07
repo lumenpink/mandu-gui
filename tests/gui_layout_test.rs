@@ -234,3 +234,8 @@ fn test_mutation_gui_scroll_ratio_clamp_and_rendering() {
     // Garantir que a renderização completou e o buffer está íntegro
     assert_eq!(app.state.buffer, lines.join("\n"));
 }
+
+#[test]
+fn test_gui_standalone_configuration() {
+    assert_eq!(env!("CARGO_PKG_NAME"), "mandu-gui");
+}

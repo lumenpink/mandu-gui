@@ -1,6 +1,6 @@
 [package]
 name = "mandu-gui"
-version = "0.0.2-dev.2+20261107.af1a6cf"
+version = "0.1.0-dev.3+20261107.c0f221a"
 edition = "2021"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
