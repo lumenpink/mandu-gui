@@ -594,3 +594,8 @@ fn resolve_backlinks(db: Option<&ManduDb>, path: &std::path::Path) -> usize {
         0
     }
 }
+
+/// Retorna o nome canônico do pacote client desktop
+pub fn package_name() -> &'static str {
+    env!("CARGO_PKG_NAME")
+}
