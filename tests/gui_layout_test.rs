@@ -239,3 +239,8 @@ fn test_mutation_gui_scroll_ratio_clamp_and_rendering() {
 fn test_gui_standalone_configuration() {
     assert_eq!(env!("CARGO_PKG_NAME"), "mandu-gui");
 }
+
+#[test]
+fn test_package_name_helper() {
+    assert_eq!(mandu_gui::package_name(), "mandu-gui");
+}
