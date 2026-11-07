@@ -1,0 +1,34 @@
+[package]
+name = "mandu-gui"
+version = "0.1.0-dev.1"
+edition = "2021"
+authors = ["Lumen Pink <hi@lumen.pink>"]
+license = "GPL-3.0-or-later"
+repository = "https://gambi.2lp.in/lumen/mandu-gui"
+homepage = "https://mandu.2lp.in"
+description = "Interface Gráfica GPU (egui / eframe) para o ecossistema Mandu"
+
+[dependencies]
+mandu-core = { version = "0.1.0-dev.368", registry = "gambi", path = "../mandu/crates/mandu-core" }
+eframe = "0.30"
+egui = "0.30"
+clap = { version = "4.5", features = ["derive"] }
+chrono = "0.4"
+
+[dev-dependencies]
+tempfile = "3.10"
+
+[lib]
+name = "mandu_gui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mandu-gui"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
