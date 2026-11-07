@@ -303,3 +303,5 @@ pub fn render_statusbar(ui: &mut egui::Ui, state: &mut ViewsState) {
         });
     });
 }
+
+// Layout e renderizacao modularizada para Desktop egui
