@@ -9,7 +9,7 @@ homepage = "https://mandu.2lp.in"
 description = "Interface Gráfica GPU (egui / eframe) para o ecossistema Mandu"
 
 [dependencies]
-mandu-core = { version = "0.1.0-dev.368", registry = "gambi", path = "../mandu/crates/mandu-core" }
+mandu-core = { version = "0.1.0-dev.368", registry = "gambi" }
 eframe = "0.30"
 egui = "0.30"
 clap = { version = "4.5", features = ["derive"] }

@@ -1970,6 +1970,8 @@ dependencies = [
 [[package]]
 name = "mandu-core"
 version = "0.1.0-dev.368+20261107.ccab13a"
+source = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"
+checksum = "730b06bdf92c3a934b8b1e26cc49fe55dfc081b7b8884408a4afbb9b067ca0fd"
 dependencies = [
  "blake3",
  "chrono",
@@ -1989,7 +1991,7 @@ dependencies = [
 
 [[package]]
 name = "mandu-gui"
-version = "0.1.0-dev.6+20261107.5da5ab6"
+version = "0.1.0-dev.8+20261107.ed04ff4"
 dependencies = [
  "chrono",
  "clap",
