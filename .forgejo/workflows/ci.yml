@@ -117,6 +117,11 @@ jobs:
 
       - name: "Compile mandu-gui Release Binary (${{ matrix.target }})"
         env:
+          GAMBI_2LP_IN_TOKEN: ${{ secrets.GAMBI_2LP_IN_TOKEN }}
+          GIT_2LP_TOKEN: ${{ secrets.GIT_2LP_TOKEN }}
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+          LUMEN_REGISTRY_TOKEN: ${{ secrets.LUMEN_REGISTRY_TOKEN }}
+          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
           CARGO_BUILD_JOBS: "2"
           CARGO_PROFILE_RELEASE_DEBUG: "0"
           CARGO_PROFILE_RELEASE_STRIP: "true"
@@ -124,7 +129,10 @@ jobs:
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "z"
           CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "1"
         run: |
-          cargo build --release --target ${{ matrix.target }}
+          export RUSTFLAGS="-C target-feature=+crt-static -C link-arg=-Wl,--allow-multiple-definition"
+          echo "★ Compilando mandu-gui para ${{ matrix.target }} (${{ matrix.arch }})..."
+          cargo zigbuild --release --target ${{ matrix.target }} || \
+            cargo build --release --target ${{ matrix.target }}
 
       - name: "Package Artifacts & Generate Checksums"
         run: |
