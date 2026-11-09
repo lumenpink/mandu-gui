@@ -599,3 +599,30 @@ fn resolve_backlinks(db: Option<&ManduDb>, path: &std::path::Path) -> usize {
 pub fn package_name() -> &'static str {
     env!("CARGO_PKG_NAME")
 }
+
+/// Verifica se há servidor gráfico configurado considerando as variáveis fornecidas.
+#[must_use]
+pub fn has_graphic_display_env(display: Option<&str>, wayland: Option<&str>) -> bool {
+    let has_x11 = display.map_or(false, |val| !val.trim().is_empty());
+    let has_wayland = wayland.map_or(false, |val| !val.trim().is_empty());
+    has_x11 || has_wayland
+}
+
+/// Verifica se há servidor gráfico ativo no ambiente atual (X11 ou Wayland).
+#[must_use]
+pub fn has_graphic_display() -> bool {
+    let display = std::env::var("DISPLAY").ok();
+    let wayland = std::env::var("WAYLAND_DISPLAY").ok();
+    has_graphic_display_env(display.as_deref(), wayland.as_deref())
+}
+
+/// Determina se o despachante deve utilizar a interface de terminal (TUI).
+#[must_use]
+pub fn should_use_tui(force_tui: bool, has_display: bool) -> bool {
+    force_tui || !has_display
+}
+
+/// Executa a TUI embutida diretamente no processo corrente.
+pub fn run_embedded_tui(vault: Option<PathBuf>, file: Option<PathBuf>) -> anyhow::Result<()> {
+    mandu_tui::run(vault, file)
+}

@@ -1,6 +1,6 @@
 [package]
 name = "mandu-gui"
-version = "0.1.0-dev.13+20261109.7945c00"
+version = "0.1.0-dev.14+20261109.12553f7"
 edition = "2021"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
@@ -10,6 +10,8 @@ description = "Interface Gráfica GPU (egui / eframe) para o ecossistema Mandu"
 
 [dependencies]
 mandu-core = { version = "0.1.0-dev.368", registry = "gambi" }
+mandu-tui = { version = "0.1.0-dev.375", registry = "gambi" }
+anyhow = "1.0"
 eframe = "0.30"
 egui = "0.30"
 clap = { version = "4.5", features = ["derive"] }
