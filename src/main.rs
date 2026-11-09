@@ -1,4 +1,4 @@
-//! Entrypoint do mandu-gui para Debian Linux (X11 / Wayland).
+//! Entrypoint do mandu-desktop para Linux e Windows.
 
 use clap::Parser;
 use mandu_gui::{has_graphic_display, run_embedded_tui, should_use_tui, ManduApp};
@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "mandu-gui",
+    name = "mandu-desktop",
     version,
     about = "Interface Gráfica GPU nativa e Terminal (TUI) para o Mandu"
 )]

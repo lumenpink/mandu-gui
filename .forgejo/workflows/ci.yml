@@ -145,16 +145,16 @@ jobs:
           if [ "$ARCH" = "windows-amd64" ]; then
             cd "target/${TARGET}/release"
             zip -j "$GITHUB_WORKSPACE/dist/packages/mandu-gui-${VERSION}-${ARCH}.zip" \
-              mandu-gui.exe "$GITHUB_WORKSPACE/README.md" "$GITHUB_WORKSPACE/LICENSE" 2>/dev/null || \
+              mandu-desktop.exe "$GITHUB_WORKSPACE/README.md" "$GITHUB_WORKSPACE/LICENSE" 2>/dev/null || \
             zip -j "$GITHUB_WORKSPACE/dist/packages/mandu-gui-${VERSION}-${ARCH}.zip" \
-              mandu-gui.exe
+              mandu-desktop.exe
             cd "$GITHUB_WORKSPACE"
           else
             tar -czf "dist/packages/mandu-gui-${VERSION}-${ARCH}.tar.gz" \
-              -C "target/${TARGET}/release" mandu-gui \
+              -C "target/${TARGET}/release" mandu-desktop \
               -C "$PWD" README.md LICENSE 2>/dev/null || \
             tar -czf "dist/packages/mandu-gui-${VERSION}-${ARCH}.tar.gz" \
-              -C "target/${TARGET}/release" mandu-gui
+              -C "target/${TARGET}/release" mandu-desktop
           fi
 
           cd dist/packages

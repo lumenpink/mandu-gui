@@ -600,6 +600,12 @@ pub fn package_name() -> &'static str {
     env!("CARGO_PKG_NAME")
 }
 
+/// Retorna o nome canônico do executável da aplicação desktop
+#[must_use]
+pub fn desktop_binary_name() -> &'static str {
+    "mandu-desktop"
+}
+
 /// Verifica se há servidor gráfico configurado considerando as variáveis fornecidas.
 #[must_use]
 pub fn has_graphic_display_env(display: Option<&str>, wayland: Option<&str>) -> bool {

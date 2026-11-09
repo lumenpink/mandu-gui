@@ -1,12 +1,12 @@
 [package]
 name = "mandu-gui"
-version = "0.1.0-dev.19+20261109.1508771"
+version = "0.1.0-dev.20+20261109.2e0ed06"
 edition = "2021"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
 repository = "https://gambi.2lp.in/lumen/mandu-gui"
 homepage = "https://mandu.2lp.in"
-description = "Interface Gráfica GPU (egui / eframe) para o ecossistema Mandu"
+description = "Interface Desktop GPU (egui) e Terminal para o ecossistema Mandu"
 
 [dependencies]
 mandu-core = { version = "0.1.0-dev.368", registry = "gambi" }
@@ -25,7 +25,7 @@ name = "mandu_gui"
 path = "src/lib.rs"
 
 [[bin]]
-name = "mandu-gui"
+name = "mandu-desktop"
 path = "src/main.rs"
 
 [profile.release]
