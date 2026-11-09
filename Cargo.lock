@@ -2362,7 +2362,7 @@ dependencies = [
 
 [[package]]
 name = "mandu-gui"
-version = "0.1.0-dev.14+20261109.12553f7"
+version = "0.1.0-dev.16+20261109.2d7819f"
 dependencies = [
  "anyhow",
  "chrono",

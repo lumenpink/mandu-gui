@@ -8,4 +8,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Embutir mandu-tui e adicionar suporte a flag --tui e fallback automatico headless (closes #2).
 - Inicialização do repositório em conformidade com o padrão GOST.
