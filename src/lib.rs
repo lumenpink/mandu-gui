@@ -603,8 +603,8 @@ pub fn package_name() -> &'static str {
 /// Verifica se há servidor gráfico configurado considerando as variáveis fornecidas.
 #[must_use]
 pub fn has_graphic_display_env(display: Option<&str>, wayland: Option<&str>) -> bool {
-    let has_x11 = display.map_or(false, |val| !val.trim().is_empty());
-    let has_wayland = wayland.map_or(false, |val| !val.trim().is_empty());
+    let has_x11 = display.is_some_and(|val| !val.trim().is_empty());
+    let has_wayland = wayland.is_some_and(|val| !val.trim().is_empty());
     has_x11 || has_wayland
 }
 

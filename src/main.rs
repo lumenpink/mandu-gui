@@ -28,7 +28,9 @@ fn main() -> anyhow::Result<()> {
 
     if should_use_tui(args.tui, has_display) {
         if !args.tui && !has_display {
-            eprintln!("Aviso: Servidor gráfico não detectado ($DISPLAY / $WAYLAND_DISPLAY ausentes).");
+            eprintln!(
+                "Aviso: Servidor gráfico não detectado ($DISPLAY / $WAYLAND_DISPLAY ausentes)."
+            );
             eprintln!("Iniciando interface de terminal (TUI) integrada...");
         }
         return run_embedded_tui(Some(vault), file);
@@ -40,7 +42,12 @@ fn main() -> anyhow::Result<()> {
     if let Err(err) = eframe::run_native(
         "Mandu",
         native_options,
-        Box::new(move |_cc| Ok(Box::new(ManduApp::new_with_vault(Some(app_vault), app_file)))),
+        Box::new(move |_cc| {
+            Ok(Box::new(ManduApp::new_with_vault(
+                Some(app_vault),
+                app_file,
+            )))
+        }),
     ) {
         eprintln!("Falha ao inicializar contexto gráfico GPU: {err}");
         eprintln!("Executando fallback para interface de terminal (TUI)...");
