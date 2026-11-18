@@ -63,7 +63,10 @@ Redigindo introdução:
     app.handle_shortcuts(&ctx);
     let _ = ctx.end_pass();
 
-    assert!(app.state.is_citation_open, "Ctrl+R deve abrir o modal de citação na GUI");
+    assert!(
+        app.state.is_citation_open,
+        "Ctrl+R deve abrir o modal de citação na GUI"
+    );
     assert!(
         app.citation.filter_by_collections,
         "Deve iniciar filtrando por coleções da nota"

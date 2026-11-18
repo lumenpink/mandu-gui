@@ -26,6 +26,16 @@ pub struct SearchModalState {
     pub all_items: Vec<SearchItem>,
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct CitationModalState {
+    pub query: String,
+    pub results: Vec<mandu_core::refs::ReferenceMd>,
+    pub selected_index: usize,
+    pub all_references: Vec<mandu_core::refs::ReferenceMd>,
+    pub allowed_collections: Option<Vec<String>>,
+    pub filter_by_collections: bool,
+}
+
 pub struct ManduApp {
     pub state: ViewsState,
     pub vault_path: Option<PathBuf>,
@@ -33,6 +43,7 @@ pub struct ManduApp {
     pub is_dirty: bool,
     pub db: Option<ManduDb>,
     pub search: SearchModalState,
+    pub citation: CitationModalState,
     pub is_peek_open: bool,
     pub peek_content: Option<mandu_core::peek::PeekContent>,
     pub last_edit_time: Option<std::time::Instant>,
@@ -69,6 +80,9 @@ impl ManduApp {
                         });
                         if let Some(ref d) = db {
                             let _ = d.index_note(note);
+                            if let Some(r) = mandu_core::refs::extract_reference_from_note(note) {
+                                let _ = d.index_reference(&r);
+                            }
                             if let Ok(content) = std::fs::read_to_string(&note.path) {
                                 let links = mandu_core::refs::extract_wikilinks(&content);
                                 let _ = d.index_note_links(&note.path.to_string_lossy(), &links);
@@ -108,6 +122,7 @@ impl ManduApp {
                 selected_index: 0,
                 all_items,
             },
+            citation: CitationModalState::default(),
             is_peek_open: false,
             peek_content: None,
             last_edit_time: None,
@@ -273,6 +288,120 @@ impl ManduApp {
         self.search.selected_index = 0;
     }
 
+    pub fn get_references_map(
+        &self,
+    ) -> Option<std::collections::HashMap<String, mandu_core::refs::ReferenceMd>> {
+        self.db.as_ref().and_then(|d| {
+            d.list_all_references()
+                .ok()
+                .map(|refs| refs.into_iter().map(|r| (r.citekey.clone(), r)).collect())
+        })
+    }
+
+    pub fn toggle_citation_modal(&mut self) {
+        self.state.is_citation_open = !self.state.is_citation_open;
+        if self.state.is_citation_open {
+            let (fm_val, _) = Vault::extract_frontmatter(&self.state.buffer);
+            let mut allowed_collections = Vec::new();
+            if let Some(fm) = fm_val {
+                if let Some(c_val) = fm.get("ref_collections").or_else(|| fm.get("collections")) {
+                    if let Some(seq) = c_val.as_sequence() {
+                        for it in seq {
+                            if let Some(s) = it.as_str() {
+                                allowed_collections.push(s.to_string());
+                            }
+                        }
+                    } else if let Some(s) = c_val.as_str() {
+                        allowed_collections.push(s.to_string());
+                    }
+                }
+            }
+
+            let has_collections = !allowed_collections.is_empty();
+            self.citation.allowed_collections = if has_collections {
+                Some(allowed_collections)
+            } else {
+                None
+            };
+            self.citation.filter_by_collections = has_collections;
+            self.citation.all_references = self
+                .db
+                .as_ref()
+                .and_then(|d| d.list_all_references().ok())
+                .unwrap_or_default();
+            self.citation.query.clear();
+            self.citation.selected_index = 0;
+            self.update_citation_results();
+        }
+    }
+
+    pub fn update_citation_results(&mut self) {
+        let prev_selected_citekey = self
+            .citation
+            .results
+            .get(self.citation.selected_index)
+            .map(|r| r.citekey.clone());
+
+        let base_refs: Vec<mandu_core::refs::ReferenceMd> = if self.citation.filter_by_collections {
+            if let Some(ref allowed) = self.citation.allowed_collections {
+                self.citation
+                    .all_references
+                    .iter()
+                    .filter(|r| r.collections.iter().any(|c| allowed.contains(c)))
+                    .cloned()
+                    .collect()
+            } else {
+                self.citation.all_references.clone()
+            }
+        } else {
+            self.citation.all_references.clone()
+        };
+
+        if self.citation.query.is_empty() {
+            self.citation.results = base_refs;
+        } else {
+            let clean_query = self.citation.query.trim_start_matches('@').trim();
+            let candidates: Vec<String> = base_refs
+                .iter()
+                .map(|r| format!("{} {}", r.citekey, r.title))
+                .collect();
+            let matches = FuzzySearcher::match_candidates(clean_query, &candidates);
+            let mut res = Vec::new();
+            let mut used = std::collections::HashSet::new();
+            for m in matches {
+                if let Some((idx, r)) = base_refs
+                    .iter()
+                    .enumerate()
+                    .find(|(i, r)| !used.contains(i) && format!("{} {}", r.citekey, r.title) == m)
+                {
+                    used.insert(idx);
+                    res.push(r.clone());
+                }
+            }
+            self.citation.results = res;
+        }
+
+        if let Some(ref prev_key) = prev_selected_citekey {
+            if let Some(pos) = self
+                .citation
+                .results
+                .iter()
+                .position(|r| &r.citekey == prev_key)
+            {
+                self.citation.selected_index = pos;
+            } else {
+                self.citation.selected_index = 0;
+            }
+        } else {
+            self.citation.selected_index = 0;
+        }
+    }
+
+    pub fn search_citations(&mut self, query: &str) {
+        self.citation.query = query.to_string();
+        self.update_citation_results();
+    }
+
     pub fn handle_shortcuts(&mut self, ctx: &egui::Context) {
         // Atalhos de navegação e seleção na modal de busca
         if self.state.is_search_open {
@@ -299,6 +428,42 @@ impl ManduApp {
             });
         }
 
+        // Atalhos de navegação e seleção na modal de citação
+        if self.state.is_citation_open {
+            ctx.input_mut(|i| {
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::Escape) {
+                    self.state.is_citation_open = false;
+                }
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::Tab) {
+                    self.citation.filter_by_collections = !self.citation.filter_by_collections;
+                    self.update_citation_results();
+                }
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp) {
+                    self.citation.selected_index = self.citation.selected_index.saturating_sub(1);
+                }
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown)
+                    && !self.citation.results.is_empty()
+                    && self.citation.selected_index + 1 < self.citation.results.len()
+                {
+                    self.citation.selected_index += 1;
+                }
+                if i.consume_key(egui::Modifiers::NONE, egui::Key::Enter)
+                    && !self.citation.results.is_empty()
+                {
+                    if let Some(r) = self.citation.results.get(self.citation.selected_index) {
+                        let citekey = r.citekey.clone();
+                        self.state.buffer.push_str(&format!("@{citekey}"));
+                        self.state.word_count = self.state.buffer.split_whitespace().count();
+                        self.is_dirty = true;
+                        self.state.is_dirty = true;
+                        self.last_edit_time = Some(std::time::Instant::now());
+                        self.autosave_feedback_until = None;
+                        self.state.is_citation_open = false;
+                    }
+                }
+            });
+        }
+
         ctx.input_mut(|i| {
             // Ctrl+T: Alternar Modo
             if i.consume_key(egui::Modifiers::COMMAND, egui::Key::T) {
@@ -308,6 +473,11 @@ impl ManduApp {
             // Ctrl+O: Buscar/Abrir
             if i.consume_key(egui::Modifiers::COMMAND, egui::Key::O) {
                 self.state.is_search_open = !self.state.is_search_open;
+            }
+
+            // Ctrl+R: Inserir Citação
+            if i.consume_key(egui::Modifiers::COMMAND, egui::Key::R) {
+                self.toggle_citation_modal();
             }
 
             // Ctrl+S: Salvar
@@ -413,8 +583,94 @@ impl ManduApp {
             });
     }
 
+    pub fn render_citation_modal(&mut self, ctx: &egui::Context) {
+        if !self.state.is_citation_open {
+            return;
+        }
+
+        let filter_mode_label = if self.citation.filter_by_collections {
+            "Coleções da Nota (Tab para alternar)"
+        } else {
+            "Todas as Referências (Tab para alternar)"
+        };
+
+        egui::Window::new("📚 Inserir Citação (@ref)")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, -80.0))
+            .fixed_size(egui::vec2(540.0, 360.0))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label("🔍");
+                    let response = ui.add(
+                        egui::TextEdit::singleline(&mut self.citation.query)
+                            .hint_text("Buscar por citekey ou título...")
+                            .desired_width(f32::INFINITY),
+                    );
+                    if response.changed() {
+                        self.update_citation_results();
+                    }
+                });
+
+                ui.horizontal(|ui| {
+                    ui.label(egui::RichText::new(filter_mode_label).italics());
+                    if ui.button("Alternar Filtro (Tab)").clicked() {
+                        self.citation.filter_by_collections = !self.citation.filter_by_collections;
+                        self.update_citation_results();
+                    }
+                });
+
+                ui.separator();
+
+                egui::ScrollArea::vertical()
+                    .max_height(200.0)
+                    .show(ui, |ui| {
+                        let mut chosen_ref = None;
+                        for (idx, item) in self.citation.results.iter().enumerate() {
+                            let is_selected = idx == self.citation.selected_index;
+                            let year_str = item.year.map(|y| format!(" ({y})")).unwrap_or_default();
+                            let label_text =
+                                format!("@{} - {}{}", item.citekey, item.title, year_str);
+                            if ui.selectable_label(is_selected, label_text).clicked() {
+                                self.citation.selected_index = idx;
+                                chosen_ref = Some(item.citekey.clone());
+                            }
+                        }
+                        if let Some(citekey) = chosen_ref {
+                            self.state.buffer.push_str(&format!("@{citekey}"));
+                            self.state.word_count = self.state.buffer.split_whitespace().count();
+                            self.is_dirty = true;
+                            self.state.is_dirty = true;
+                            self.last_edit_time = Some(std::time::Instant::now());
+                            self.autosave_feedback_until = None;
+                            self.state.is_citation_open = false;
+                        }
+                    });
+
+                ui.separator();
+                ui.horizontal(|ui| {
+                    if ui.button("Inserir (Enter)").clicked() && !self.citation.results.is_empty() {
+                        if let Some(r) = self.citation.results.get(self.citation.selected_index) {
+                            let citekey = r.citekey.clone();
+                            self.state.buffer.push_str(&format!("@{citekey}"));
+                            self.state.word_count = self.state.buffer.split_whitespace().count();
+                            self.is_dirty = true;
+                            self.state.is_dirty = true;
+                            self.last_edit_time = Some(std::time::Instant::now());
+                            self.autosave_feedback_until = None;
+                            self.state.is_citation_open = false;
+                        }
+                    }
+                    if ui.button("Fechar (Esc)").clicked() {
+                        self.state.is_citation_open = false;
+                    }
+                });
+            });
+    }
+
     pub fn render_ui(&mut self, ctx: &egui::Context) {
         self.handle_shortcuts(ctx);
+        self.state.references = self.get_references_map();
 
         // Ações acionadas por botões da interface
         if self.state.trigger_export {
@@ -474,6 +730,9 @@ impl ManduApp {
 
         // Modal flutuante de busca rápida
         self.render_search_modal(ctx);
+
+        // Modal flutuante de inserção de citação (@ref)
+        self.render_citation_modal(ctx);
 
         // Modal flutuante de Peek (Espiar Conteúdo)
         self.render_peek_modal(ctx);

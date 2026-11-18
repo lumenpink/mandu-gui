@@ -37,9 +37,11 @@ pub struct ViewsState {
     pub backlink_count: usize,
     pub status_message: Option<String>,
     pub is_search_open: bool,
+    pub is_citation_open: bool,
     pub is_dirty: bool,
     pub trigger_save: bool,
     pub trigger_export: bool,
+    pub references: Option<std::collections::HashMap<String, mandu_core::refs::ReferenceMd>>,
     pub scroll_ratio: f32,
 }
 
@@ -60,10 +62,12 @@ impl Default for ViewsState {
             backlink_count: 0,
             status_message: None,
             is_search_open: false,
+            is_citation_open: false,
             is_dirty: false,
             trigger_save: false,
             trigger_export: false,
             scroll_ratio: 0.0,
+            references: None,
         }
     }
 }
@@ -145,14 +149,16 @@ pub fn render_preview(ui: &mut egui::Ui, state: &ViewsState) {
                 ui.add_space(6.0);
             }
 
+            let prepared =
+                mandu_core::preview::prepare_markdown_pipeline(raw_body, state.references.as_ref());
             let pattern = meta_opt
                 .as_ref()
                 .and_then(|m| m.number_type.as_deref())
                 .unwrap_or("1.1.1.1.1.1");
             let processed = if number_headings {
-                mandu_core::vault::apply_heading_numbering_with_pattern(raw_body, pattern)
+                mandu_core::vault::apply_heading_numbering_with_pattern(&prepared, pattern)
             } else {
-                raw_body.to_string()
+                prepared
             };
 
             if let Ok(segments) =
