@@ -36,3 +36,16 @@ Para manter a paridade com a TUI e o WebAssembly, a GUI precisa:
 ## 3. Preservação de Manutenibilidade (Para Natasha)
 - **Consistência de Interface:**
   A mesma lógica de filtro e o mesmo atalho (`Ctrl+R` com chave de escape no `Tab`) funcionam na TUI, GUI e Web, eliminando atrito cognitivo para os utilizadores e facilitando auditorias futuras.
+- **Árvore de Decisão no Preview:**
+  Optou-se por estender `ViewsState` com o campo `references: Option<HashMap<String, ReferenceMd>>`, preservando a assinatura pública `render_preview(ui, state)` sem quebrar os testes existentes de layout.
+- **Preservação de Seleção no Tab:**
+  Ao alternar filtros via `Tab`, o item selecionado (`selected_index`) é recalculado para manter a referência previamente ativa se ela estiver presente na nova listagem, evitando pulos arbitrários de seleção.
+
+## 4. Validação e Quality Gate
+- `cargo fmt --check`: aprovado.
+- `cargo clippy --all-targets -- -D warnings`: 0 warnings, aprovado.
+- `cargo test --test gui_citation_modal_and_preview_spec`: 4 testes aprovados (abertura, filtro por coleções, alternância via Tab, inserção com Enter, cancelamento com Escape, busca textual fuzzy, integração Joaju com referências).
+- Todos os testes de integração e unitários do `mandu-gui` (24 testes) passando.
+
+## 5. Encerramento e Próximos Passos
+Ticket pronto para merge na branch principal após autorização. Segue para implementação nos módulos `mandu-mobile` (Ticket #23) e `mandu-web` (Ticket #2).
