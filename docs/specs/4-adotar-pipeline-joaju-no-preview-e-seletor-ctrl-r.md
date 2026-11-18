@@ -48,4 +48,5 @@ Para manter a paridade com a TUI e o WebAssembly, a GUI precisa:
 - Todos os testes de integração e unitários do `mandu-gui` (24 testes) passando.
 
 ## 5. Encerramento e Próximos Passos
-Ticket pronto para merge na branch principal após autorização. Segue para implementação nos módulos `mandu-mobile` (Ticket #23) e `mandu-web` (Ticket #2).
+Ticket concluído com êxito na Fase 9. Todas as funcionalidades implementadas e verificadas no desktop GUI via egui.
+Segue para implementação nos módulos `mandu-mobile` (Ticket #23) e `mandu-web` (Ticket #2).
