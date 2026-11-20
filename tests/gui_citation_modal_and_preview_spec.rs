@@ -273,3 +273,58 @@ Citação no texto: @silva2024.
         "Pipeline Joaju deve processar referências: {prepared}"
     );
 }
+
+#[test]
+fn test_gui_scans_custom_references_dir_from_config() {
+    let dir = tempdir().expect("tempdir");
+    let vault_path = dir.path().to_path_buf();
+
+    // 1. Criar .mandu/config.toml com pasta customizada "bibliografia"
+    let mandu_cfg_dir = vault_path.join(".mandu");
+    fs::create_dir_all(&mandu_cfg_dir).expect("create .mandu");
+    fs::write(
+        mandu_cfg_dir.join("config.toml"),
+        "[references]\ndir = \"bibliografia\"\n",
+    )
+    .expect("write config.toml");
+
+    // 2. Criar nota em bibliografia/olivier2024.md
+    let bib_dir = vault_path.join("bibliografia");
+    fs::create_dir_all(&bib_dir).expect("create bib_dir");
+    let ref_content = r#"---
+title: "Teoria da Complexidade"
+ano: 2024
+autores:
+  - "Olivier, Marie"
+---
+Nota em bibliografia.
+"#;
+    fs::write(bib_dir.join("olivier2024.md"), ref_content).expect("write ref note");
+
+    let note_path = vault_path.join("artigo.md");
+    fs::write(&note_path, "Texto com citação").expect("write note");
+
+    // 3. Inicializar app desktop
+    let mut app = ManduApp::new_with_vault(Some(vault_path), Some(note_path));
+
+    // 4. Abrir modal com Ctrl+R
+    let ctx = Context::default();
+    let input_open = RawInput {
+        events: vec![Event::Key {
+            key: Key::R,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        }],
+        ..Default::default()
+    };
+    ctx.begin_pass(input_open);
+    app.handle_shortcuts(&ctx);
+    let _ = ctx.end_pass();
+
+    assert!(app.state.is_citation_open);
+    assert_eq!(app.citation.results.len(), 1);
+    assert_eq!(app.citation.results[0].citekey, "olivier2024");
+    assert_eq!(app.citation.results[0].title, "Teoria da Complexidade");
+}
