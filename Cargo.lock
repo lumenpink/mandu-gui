@@ -265,7 +265,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
  "x11rb",
 ]
 
@@ -1451,7 +1451,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -2235,7 +2235,9 @@ dependencies = [
 
 [[package]]
 name = "joaju"
-version = "0.2.0-dev.138"
+version = "0.2.0-dev.139"
+source = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"
+checksum = "b30eb6e8140d5edab64172fe15960b9bed1c987d82bb69444699b8ba83b44c82"
 dependencies = [
  "joaju-chem",
  "joaju-graph",
@@ -2638,7 +2640,9 @@ dependencies = [
 
 [[package]]
 name = "mandu-core"
-version = "0.1.0-dev.418+20261120.961b89f"
+version = "0.1.0-dev.421+20261120.fe78171"
+source = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"
+checksum = "ef4a4fa07450e2500aee73ef5d03c82e535324a8b8f6d95d5a4e860445ba0d61"
 dependencies = [
  "blake3",
  "chrono",
@@ -2660,7 +2664,7 @@ dependencies = [
 
 [[package]]
 name = "mandu-gui"
-version = "0.1.0-dev.31+20261120.e0bf5b2"
+version = "0.1.0-dev.34+20261120.17437ee"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2674,7 +2678,9 @@ dependencies = [
 
 [[package]]
 name = "mandu-tui"
-version = "0.1.0-dev.418+20261120.961b89f"
+version = "0.1.0-dev.421+20261120.fe78171"
+source = "sparse+https://gambi.2lp.in/api/packages/lumen/cargo/"
+checksum = "ec374157972383a00de87348627d0b447d24ba3a31181636f144fca66ed9f1e6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -4032,7 +4038,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4464,7 +4470,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5362,7 +5368,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

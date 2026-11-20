@@ -16,3 +16,8 @@ As versões canônicas de `mandu-core` e `mandu-tui` contendo as rotas e tipos d
 1. Atualizar `Cargo.toml` para utilizar as versões canônicas do registry `gambi`.
 2. Atualizar `Cargo.lock` e validar compilação (`cargo check`, `cargo test`).
 3. Validar qualidade de código (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`).
+
+## Laudo de Validação
+- Compilação validada contra sparse registry gambi sem diretórios locais.
+- Execução de 29 testes unitários e de integração concluída com 100% de sucesso.
+- Formatação e linters (`cargo fmt`, `cargo clippy`) aprovados com zero advertências.

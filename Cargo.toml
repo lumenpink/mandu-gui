@@ -1,6 +1,6 @@
 [package]
 name = "mandu-gui"
-version = "0.1.0-dev.34+20261120.17437ee"
+version = "0.1.0-dev.35+20261120.ec7714d"
 edition = "2021"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
@@ -9,8 +9,8 @@ homepage = "https://mandu.2lp.in"
 description = "Interface Desktop GPU (egui) e Terminal para o ecossistema Mandu"
 
 [dependencies]
-mandu-core = { path = "../mandu/crates/mandu-core", default-features = true }
-mandu-tui = { path = "../mandu/crates/mandu-tui" }
+mandu-core = { version = "=0.1.0-dev.421", registry = "gambi", default-features = true }
+mandu-tui = { version = "=0.1.0-dev.421", registry = "gambi" }
 anyhow = "1.0"
 eframe = "0.30"
 egui = "0.30"
