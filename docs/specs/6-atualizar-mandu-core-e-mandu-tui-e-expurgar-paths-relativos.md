@@ -21,3 +21,4 @@ As versões canônicas de `mandu-core` e `mandu-tui` contendo as rotas e tipos d
 - Compilação validada contra sparse registry gambi sem diretórios locais.
 - Execução de 29 testes unitários e de integração concluída com 100% de sucesso.
 - Formatação e linters (`cargo fmt`, `cargo clippy`) aprovados com zero advertências.
+- Ciclo DD-TDD finalizado e pronto para integracao no branch principal.
