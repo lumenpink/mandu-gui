@@ -69,6 +69,9 @@ impl ManduApp {
         let mut all_items = Vec::new();
         let db = ManduDb::open_in_memory().ok();
 
+        let cfg = mandu_core::config::ManduConfig::load_hierarchical(vault_path.as_deref());
+        let custom_refs_dir = cfg.references.dir.as_deref();
+
         if let Some(ref v_path) = vault_path {
             if v_path.is_dir() {
                 let vault = Vault::new(v_path);
@@ -80,7 +83,12 @@ impl ManduApp {
                         });
                         if let Some(ref d) = db {
                             let _ = d.index_note(note);
-                            if let Some(r) = mandu_core::refs::extract_reference_from_note(note) {
+                            if let Some(r) =
+                                mandu_core::refs::extract_reference_from_note_with_custom_dir(
+                                    note,
+                                    custom_refs_dir,
+                                )
+                            {
                                 let _ = d.index_reference(&r);
                             }
                             if let Ok(content) = std::fs::read_to_string(&note.path) {
