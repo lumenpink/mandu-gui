@@ -20,8 +20,8 @@ fn test_views_parse_table_rows_helper() {
 #[test]
 fn test_render_preview_handles_tables_and_svg_without_raw_placeholder() {
     let ctx = Context::default();
-    let mut state = ViewsState::default();
-    state.buffer = r#"
+    let state = ViewsState {
+        buffer: r#"
 # Relatório Médico
 
 | Parâmetro | Valor |
@@ -36,7 +36,9 @@ id,pai,mae,sex
 3,1,2,1
 ```
 "#
-    .to_string();
+        .to_string(),
+        ..Default::default()
+    };
 
     let input = RawInput::default();
     ctx.begin_pass(input);

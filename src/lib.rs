@@ -59,7 +59,8 @@ impl Default for ManduApp {
 
 impl ManduApp {
     #[must_use]
-    pub fn new(_cc: &eframe::CreationContext) -> Self {
+    pub fn new(cc: &eframe::CreationContext) -> Self {
+        egui_extras::install_image_loaders(&cc.egui_ctx);
         Self::default()
     }
 

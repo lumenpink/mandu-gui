@@ -100,6 +100,92 @@ pub fn render_editor(ui: &mut egui::Ui, state: &mut ViewsState) {
     });
 }
 
+#[must_use]
+pub fn parse_table_rows(lines: &[&str]) -> Option<(Vec<String>, Vec<Vec<String>>)> {
+    if lines.is_empty() {
+        return None;
+    }
+
+    let mut headers = Vec::new();
+    let mut rows = Vec::new();
+    let mut is_header = true;
+
+    for line in lines {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+
+        // Linha separadora |---|---|
+        let is_separator = trimmed.contains('|')
+            && trimmed
+                .chars()
+                .all(|c| c == '|' || c == '-' || c == ':' || c.is_whitespace());
+
+        if is_separator {
+            is_header = false;
+            continue;
+        }
+
+        let cells: Vec<String> = trimmed
+            .split('|')
+            .filter(|s| !s.is_empty())
+            .map(|s| s.trim().to_string())
+            .collect();
+
+        if cells.is_empty() {
+            continue;
+        }
+
+        if is_header {
+            headers = cells;
+            is_header = false;
+        } else {
+            rows.push(cells);
+        }
+    }
+
+    if headers.is_empty() && rows.is_empty() {
+        None
+    } else {
+        Some((headers, rows))
+    }
+}
+
+pub fn render_markdown_table(
+    ui: &mut egui::Ui,
+    table_id: &str,
+    headers: &[String],
+    rows: &[Vec<String>],
+) {
+    egui::Frame::group(ui.style())
+        .rounding(egui::Rounding::same(6.0))
+        .inner_margin(egui::Margin::same(8.0))
+        .show(ui, |ui| {
+            egui::Grid::new(table_id)
+                .striped(true)
+                .spacing([16.0, 8.0])
+                .show(ui, |ui| {
+                    if !headers.is_empty() {
+                        for h in headers {
+                            ui.label(
+                                egui::RichText::new(h)
+                                    .strong()
+                                    .color(egui::Color32::from_rgb(189, 147, 249)),
+                            );
+                        }
+                        ui.end_row();
+                    }
+                    for row in rows {
+                        for cell in row {
+                            ui.label(cell);
+                        }
+                        ui.end_row();
+                    }
+                });
+        });
+}
+
 pub fn render_preview(ui: &mut egui::Ui, state: &ViewsState) {
     ui.vertical(|ui| {
         ui.label(egui::RichText::new("Visualização Joaju (Preview Estruturado)").strong());
@@ -164,12 +250,42 @@ pub fn render_preview(ui: &mut egui::Ui, state: &ViewsState) {
             if let Ok(segments) =
                 mandu_core::preview::PreviewEngine::parse_preview_segments(&processed, None)
             {
+                let mut segment_table_counter: usize = 0;
                 for segment in segments {
                     match segment {
                         mandu_core::preview::PreviewSegment::Text(text) => {
                             let mut ordered_list_counter: usize = 0;
-                            for line in text.lines() {
+                            let mut lines_iter = text.lines().peekable();
+
+                            while let Some(line) = lines_iter.next() {
                                 let trimmed = line.trim_start();
+
+                                // Detecção e agrupamento de tabela Markdown
+                                if trimmed.starts_with('|') {
+                                    let mut table_lines = vec![line];
+                                    while let Some(&next_line) = lines_iter.peek() {
+                                        let next_trimmed = next_line.trim_start();
+                                        if next_trimmed.starts_with('|') {
+                                            table_lines.push(next_line);
+                                            lines_iter.next();
+                                        } else {
+                                            break;
+                                        }
+                                    }
+
+                                    if let Some((headers, rows)) = parse_table_rows(&table_lines) {
+                                        segment_table_counter += 1;
+                                        render_markdown_table(
+                                            ui,
+                                            &format!("preview_grid_{segment_table_counter}"),
+                                            &headers,
+                                            &rows,
+                                        );
+                                        ordered_list_counter = 0;
+                                        continue;
+                                    }
+                                }
+
                                 if let Some(stripped) = trimmed.strip_prefix("# ") {
                                     ordered_list_counter = 0;
                                     ui.label(
@@ -240,14 +356,48 @@ pub fn render_preview(ui: &mut egui::Ui, state: &ViewsState) {
                             }
                         }
                         mandu_core::preview::PreviewSegment::SvgBlock { engine, svg } => {
-                            egui::Frame::group(ui.style()).show(ui, |ui| {
-                                ui.label(
-                                    egui::RichText::new(format!("📊 Bloco Joaju [{engine}]"))
-                                        .strong()
-                                        .color(egui::Color32::from_rgb(100, 220, 250)),
-                                );
-                                ui.label(format!("Bloco SVG ({}) bytes", svg.len()));
-                            });
+                            if engine == "table" && !svg.contains("<svg") {
+                                let table_lines: Vec<&str> = svg.lines().collect();
+                                if let Some((headers, rows)) = parse_table_rows(&table_lines) {
+                                    segment_table_counter += 1;
+                                    render_markdown_table(
+                                        ui,
+                                        &format!("block_grid_{segment_table_counter}"),
+                                        &headers,
+                                        &rows,
+                                    );
+                                    continue;
+                                }
+                            }
+
+                            egui::Frame::group(ui.style())
+                                .fill(egui::Color32::WHITE)
+                                .rounding(egui::Rounding::same(6.0))
+                                .inner_margin(egui::Margin::same(12.0))
+                                .show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        ui.label(
+                                            egui::RichText::new(format!(
+                                                "📊 Bloco Joaju [{engine}]"
+                                            ))
+                                            .strong()
+                                            .color(egui::Color32::from_rgb(50, 50, 60)),
+                                        );
+                                    });
+                                    ui.add_space(4.0);
+                                    if svg.contains("<svg") {
+                                        let uri = format!("bytes://{engine}_{}.svg", svg.len());
+                                        ui.add(
+                                            egui::Image::from_bytes(uri, svg.as_bytes().to_vec())
+                                                .max_width(ui.available_width().min(700.0)),
+                                        );
+                                    } else {
+                                        ui.label(
+                                            egui::RichText::new(&svg)
+                                                .color(egui::Color32::from_rgb(30, 30, 40)),
+                                        );
+                                    }
+                                });
                         }
                     }
                 }
