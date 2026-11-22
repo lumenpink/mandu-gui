@@ -28,5 +28,6 @@ Natasha, ao manter este código:
 - *Renderizar tabelas como texto pré-formatado monospaçado:* Descartado por não respeitar alinhamento responsivo de células em fontes proporcionais.
 
 ## Validação
-- Testes automatizados cobrindo a detecção e renderização de tabelas e blocos vetoriais.
-- Validação estrita com `cargo fmt --check` e `cargo clippy --all-targets -- -D warnings`.
+- Testes automatizados em `tests/gui_tables_and_svg_preview_spec.rs` validando o parser de linhas tabulares (`parse_table_rows`) e a eliminação do placeholder cru de bytes em benefício da renderização visual real.
+- Suíte completa de testes de `mandu-gui` (`cargo test`) aprovada com 100% de sucesso em todos os alvos.
+- Conformidade estrita com `cargo fmt --check` e linter `cargo clippy --all-targets -- -D warnings` sem avisos.
