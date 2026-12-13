@@ -1,25 +1,9 @@
-# mandu-gui
+# mandu-gui (arquivado)
 
-Interface Gráfica Desktop acelerada por GPU (egui / eframe) para o ecossistema Mandu
+Este repositório foi **reunificado no monorepo [lumen/mandu](https://gambi.2lp.in/lumen/mandu)** em 2026-12-13, com histórico preservado, e está arquivado somente para consulta.
 
-## 📋 Conformidade GOST
+- Código atual: `crates/mandu-gui/` no monorepo
+- Mapa dos tickets já implementados aqui: `docs/historico-repos-separados.md` no monorepo (referência canônica `mandu-gui#número`)
+- Ticket da reunificação: [mandu#72](https://gambi.2lp.in/lumen/mandu/issues/72)
 
-Este projeto adota a norma **[GOST](https://gost.2lp.in)** (Gosplan Standard for Technical Software).
-- **Versão GOST:** `2.0.0`
-- **Linguagens declaradas:** `rust`
-- **Licença:** `GPL-3.0`
-
-## 🚀 Como Iniciar
-
-```bash
-# Clonar o repositório
-git clone <url-do-repositorio>
-cd mandu-gui
-
-# Verificar conformidade
-cccp check
-```
-
-## 📄 Licença
-
-Distribuído sob a licença [GPL-3.0](./LICENSE).
+Não abra tickets nem faça commits aqui; tudo acontece no monorepo.
